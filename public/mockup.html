@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GolfTracker Mockup</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f3f4f6; }
+  .phones { display: flex; gap: 32px; padding: 40px; flex-wrap: wrap; justify-content: center; background: #1a1a2e; min-height: 100vh; align-items: flex-start; }
+  .phone { width: 375px; height: 812px; background: #f9fafb; border-radius: 40px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.4); position: relative; border: 8px solid #2d2d3d; flex-shrink: 0; }
+  .phone-label { color: #9ca3af; text-align: center; font-size: 13px; margin-top: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+  .phone-inner { height: 100%; overflow-y: auto; }
+  .header { background: #15803d; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 18px; font-weight: 700; }
+  .header-btns { display: flex; gap: 8px; align-items: center; }
+  .header-btns button { background: rgba(255,255,255,0.15); border: none; color: white; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+  .nav { position: sticky; bottom: 0; background: white; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; padding: 8px 0 20px; z-index: 10; }
+  .nav a { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: #9ca3af; text-decoration: none; gap: 2px; }
+  .nav a.active { color: #15803d; font-weight: 600; }
+  .nav svg { width: 22px; height: 22px; }
+  .content { padding: 16px; padding-bottom: 80px; }
+
+  /* Cards */
+  .cta { background: #16a34a; color: white; border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .cta .icon { font-size: 28px; }
+  .cta h3 { font-size: 16px; font-weight: 700; }
+  .cta p { font-size: 12px; opacity: 0.8; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat { border-radius: 16px; padding: 14px; }
+  .stat .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7; font-weight: 600; margin-bottom: 4px; }
+  .stat .value { font-size: 24px; font-weight: 700; }
+  .stat.green { background: #f0fdf4; color: #15803d; }
+  .stat.blue { background: #eff6ff; color: #1d4ed8; }
+  .stat.purple { background: #faf5ff; color: #7c3aed; }
+  .stat.orange { background: #fff7ed; color: #c2410c; }
+
+  .card { background: white; border-radius: 16px; margin-bottom: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .card h3 { font-size: 14px; font-weight: 600; color: #1f2937; padding: 14px 16px 8px; }
+  .card-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-top: 1px solid #f3f4f6; }
+  .card-row .course { font-size: 13px; font-weight: 500; color: #1f2937; }
+  .card-row .date { font-size: 11px; color: #9ca3af; }
+  .card-row .score { font-size: 18px; font-weight: 700; color: #15803d; }
+  .card-row .diff { font-size: 11px; color: #9ca3af; }
+
+  /* Chart mockup */
+  .chart-mock { padding: 16px; height: 160px; position: relative; }
+  .chart-svg { width: 100%; height: 100%; }
+
+  /* Leaderboard */
+  .lb-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .lb-tab { padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; border: none; cursor: pointer; }
+  .lb-tab.active { background: #16a34a; color: white; }
+  .lb-tab.inactive { background: #f3f4f6; color: #6b7280; }
+  .lb-row { display: flex; align-items: center; padding: 12px 16px; border-top: 1px solid #f3f4f6; }
+  .lb-rank { width: 30px; font-size: 16px; flex-shrink: 0; }
+  .lb-info { flex: 1; }
+  .lb-name { font-size: 13px; font-weight: 500; color: #1f2937; }
+  .lb-sub { font-size: 11px; color: #9ca3af; }
+  .lb-score { text-align: right; }
+  .lb-score .val { font-size: 18px; font-weight: 700; color: #15803d; }
+  .lb-score .lbl { font-size: 10px; color: #9ca3af; }
+
+  /* Score entry */
+  .step-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .step-header h2 { font-size: 18px; font-weight: 700; color: #1f2937; }
+  .step-header span { font-size: 13px; color: #9ca3af; }
+  .hole-row { display: flex; align-items: center; padding: 8px 12px; border-top: 1px solid #f3f4f6; }
+  .hole-num { width: 40px; font-size: 12px; color: #9ca3af; font-weight: 500; }
+  .hole-par { width: 44px; font-size: 11px; color: #9ca3af; }
+  .hole-btns { display: flex; gap: 3px; flex: 1; }
+  .hole-btn { width: 26px; height: 26px; border-radius: 50%; border: none; font-size: 11px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .hole-btn.empty { background: #f3f4f6; color: #6b7280; }
+  .hole-btn.birdie { background: #fecaca; color: #dc2626; }
+  .hole-btn.par-score { background: #dcfce7; color: #16a34a; }
+  .hole-btn.bogey { background: #fef3c7; color: #d97706; }
+  .hole-btn.dbl { background: #fed7aa; color: #c2410c; }
+  .section-bar { background: #f9fafb; padding: 8px 12px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #6b7280; }
+  .total-bar { background: #f0fdf4; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-radius: 12px; margin: 12px 0; }
+  .total-bar span { font-weight: 600; color: #166534; }
+  .total-bar .big { font-size: 24px; font-weight: 700; color: #15803d; }
+  .save-btn { width: 100%; background: #16a34a; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+
+  /* Login */
+  .login-bg { background: #f0fdf4; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .login-card { background: white; border-radius: 16px; padding: 32px 24px; width: 90%; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .login-card h1 { text-align: center; color: #15803d; font-size: 28px; margin-bottom: 4px; }
+  .login-card .sub { text-align: center; color: #9ca3af; font-size: 13px; margin-bottom: 24px; }
+  .login-card input { width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 14px; margin-bottom: 12px; background: #f9fafb; outline: none; }
+  .login-card .btn-green { width: 100%; background: #16a34a; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .login-card .toggle { text-align: center; margin-top: 16px; font-size: 13px; color: #9ca3af; }
+  .login-card .toggle a { color: #15803d; font-weight: 600; text-decoration: none; }
+
+  /* Admin */
+  .admin-tab-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .player-row { display: flex; align-items: center; padding: 12px 16px; border-top: 1px solid #f3f4f6; }
+  .player-info { flex: 1; }
+  .player-name { font-size: 13px; font-weight: 500; color: #1f2937; }
+  .player-email { font-size: 11px; color: #9ca3af; }
+  .role-badge { font-size: 10px; padding: 4px 10px; border-radius: 8px; border: 1px solid #d1d5db; color: #6b7280; background: white; }
+
+  .demo-badge { background: #fef3c7; border: 1px solid #fde68a; border-radius: 10px; padding: 6px; text-align: center; font-size: 11px; color: #92400e; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div class="phones">
+
+<!-- SCREEN 1: Login -->
+<div>
+<div class="phone">
+<div class="phone-inner">
+  <div class="login-bg">
+    <div class="login-card">
+      <h1>GolfTracker</h1>
+      <p class="sub">Track scores. Compete. Improve.</p>
+      <input type="email" placeholder="Email" value="john@example.com">
+      <input type="password" placeholder="Password" value="********">
+      <button class="btn-green">Sign In</button>
+      <p class="toggle">Don't have an account? <a href="#">Sign Up</a></p>
+    </div>
+  </div>
+</div>
+</div>
+<div class="phone-label">Login</div>
+</div>
+
+<!-- SCREEN 2: Dashboard -->
+<div>
+<div class="phone">
+<div class="phone-inner">
+  <div class="header">
+    <h1>GolfTracker</h1>
+    <div class="header-btns"><button>Sign Out</button></div>
+  </div>
+  <div class="content">
+    <div class="cta">
+      <div class="icon">+</div>
+      <div><h3>Enter New Round</h3><p>Track your scores hole-by-hole</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat green"><div class="label">Handicap</div><div class="value">12.2</div></div>
+      <div class="stat blue"><div class="label">Avg Score</div><div class="value">86.6</div></div>
+      <div class="stat purple"><div class="label">Rounds</div><div class="value">8</div></div>
+      <div class="stat orange"><div class="label">Best Score</div><div class="value">82</div></div>
+    </div>
+    <div class="card">
+      <h3>Score Trend</h3>
+      <div class="chart-mock">
+        <svg class="chart-svg" viewBox="0 0 320 120">
+          <line x1="0" y1="110" x2="320" y2="110" stroke="#e5e7eb" stroke-width="1"/>
+          <line x1="0" y1="73" x2="320" y2="73" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4"/>
+          <line x1="0" y1="36" x2="320" y2="36" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4"/>
+          <text x="0" y="8" fill="#9ca3af" font-size="9">91</text>
+          <text x="0" y="44" fill="#9ca3af" font-size="9">87</text>
+          <text x="0" y="80" fill="#9ca3af" font-size="9">84</text>
+          <text x="0" y="116" fill="#9ca3af" font-size="9">82</text>
+          <polyline fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"
+            points="20,73 60,36 100,110 140,4 180,55 220,90 260,18 300,45"/>
+          <circle cx="20" cy="73" r="4" fill="#16a34a"/>
+          <circle cx="60" cy="36" r="4" fill="#16a34a"/>
+          <circle cx="100" cy="110" r="4" fill="#16a34a"/>
+          <circle cx="140" cy="4" r="4" fill="#16a34a"/>
+          <circle cx="180" cy="55" r="4" fill="#16a34a"/>
+          <circle cx="220" cy="90" r="4" fill="#16a34a"/>
+          <circle cx="260" cy="18" r="4" fill="#16a34a"/>
+          <circle cx="300" cy="45" r="4" fill="#16a34a"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Recent Rounds</h3>
+      <div class="card-row"><div><div class="course">The Patriot Golf Club</div><div class="date">Apr 4, 2026</div></div><div style="text-align:right"><div class="score">85</div><div class="diff">+13</div></div></div>
+      <div class="card-row"><div><div class="course">The Patriot Golf Club</div><div class="date">Mar 28, 2026</div></div><div style="text-align:right"><div class="score">88</div><div class="diff">+16</div></div></div>
+      <div class="card-row"><div><div class="course">The Patriot Golf Club</div><div class="date">Mar 21, 2026</div></div><div style="text-align:right"><div class="score">82</div><div class="diff">+10</div></div></div>
+      <div class="card-row"><div><div class="course">The Patriot Golf Club</div><div class="date">Mar 14, 2026</div></div><div style="text-align:right"><div class="score">90</div><div class="diff">+18</div></div></div>
+      <div class="card-row"><div><div class="course">The Patriot Golf Club</div><div class="date">Mar 7, 2026</div></div><div style="text-align:right"><div class="score">87</div><div class="diff">+15</div></div></div>
+    </div>
+  </div>
+  <div class="nav">
+    <a class="active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>New Round</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C5.6 4 7 5.1 7 6.5V20"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C18.4 4 17 5.1 17 6.5V20"/><line x1="4" y1="20" x2="20" y2="20"/></svg>Leaders</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+  </div>
+</div>
+</div>
+<div class="phone-label">Dashboard</div>
+</div>
+
+<!-- SCREEN 3: Score Entry -->
+<div>
+<div class="phone">
+<div class="phone-inner">
+  <div class="header">
+    <h1>GolfTracker</h1>
+    <div class="header-btns"><button>Sign Out</button></div>
+  </div>
+  <div class="content">
+    <div class="step-header">
+      <div><h2>The Patriot Golf Club</h2><span>Par 72 &middot; Apr 7, 2026</span></div>
+      <a href="#" style="font-size:13px;color:#16a34a">Change</a>
+    </div>
+    <div class="card" style="overflow:visible">
+      <div class="section-bar"><span>Front 9</span><span>41 / Par 35</span></div>
+      <div class="hole-row"><span class="hole-num">#1</span><span class="hole-par">Par 4</span><div class="hole-btns"><div class="hole-btn empty">1</div><div class="hole-btn empty">2</div><div class="hole-btn birdie">3</div><div class="hole-btn empty">4</div><div class="hole-btn empty">5</div><div class="hole-btn empty">6</div><div class="hole-btn empty">7</div></div></div>
+      <div class="hole-row"><span class="hole-num">#2</span><span class="hole-par">Par 3</span><div class="hole-btns"><div class="hole-btn empty">1</div><div class="hole-btn empty">2</div><div class="hole-btn par-score">3</div><div class="hole-btn empty">4</div><div class="hole-btn empty">5</div><div class="hole-btn empty">6</div><div class="hole-btn empty">7</div></div></div>
+      <div class="hole-row"><span class="hole-num">#3</span><span class="hole-par">Par 4</span><div class="hole-btns"><div class="hole-btn empty">1</div><div class="hole-btn empty">2</div><div class="hole-btn empty">3</div><div class="hole-btn empty">4</div><div class="hole-btn bogey">5</div><div class="hole-btn empty">6</div><div class="hole-btn empty">7</div></div></div>
+      <div class="hole-row"><span class="hole-num">#4</span><span class="hole-par">Par 4</span><div class="hole-btns"><div class="hole-btn empty">1</div><div class="hole-btn empty">2</div><div class="hole-btn empty">3</div><div class="hole-btn par-score">4</div><div class="hole-btn empty">5</div><div class="hole-btn empty">6</div><div class="hole-btn empty">7</div></div></div>
+      <div class="hole-row"><span class="hole-num">#5</span><span class="hole-par">Par 4</span><div class="hole-btns"><div class="hole-btn empty">1</div><div class="hole-btn empty">2</div><div class="hole-btn empty">3</div><div class="hole-btn empty">4</div><div class="hole-btn empty">5</div><div class="hole-btn dbl">6</div><div class="hole-btn empty">7</div></div></div>
+      <div class="hole-row"><span class="hole-num">#6</span><span class="hole-par">Par 4</span><div class="hole-btns"><div class="hole-btn empty">1</div><div class="hole-btn empty">2</div><div class="hole-btn empty">3</div><div class="hole-btn empty">4</div><div class="hole-btn bogey">5</div><div class="hole-btn empty">6</div><div class="hole-btn empty">7</div></div></div>
+      <div class="hole-row"><span class="hole-num">#7</span><span class="hole-par">Par 3</span><div class="hole-btns"><div class="hole-btn empty">1</div><div class="hole-btn empty">2</div><div class="hole-btn empty">3</div><div class="hole-btn bogey">4</div><div class="hole-btn empty">5</div><div class="hole-btn empty">6</div><div class="hole-btn empty">7</div></div></div>
+      <div class="hole-row"><span class="hole-num">#8</span><span class="hole-par">Par 5</span><div class="hole-btns"><div class="hole-btn empty">1</div><div class="hole-btn empty">2</div><div class="hole-btn empty">3</div><div class="hole-btn empty">4</div><div class="hole-btn par-score">5</div><div class="hole-btn empty">6</div><div class="hole-btn empty">7</div></div></div>
+      <div class="hole-row"><span class="hole-num">#9</span><span class="hole-par">Par 4</span><div class="hole-btns"><div class="hole-btn empty">1</div><div class="hole-btn empty">2</div><div class="hole-btn empty">3</div><div class="hole-btn empty">4</div><div class="hole-btn empty">5</div><div class="hole-btn dbl">6</div><div class="hole-btn empty">7</div></div></div>
+    </div>
+    <div class="total-bar"><span>Total Score</span><span class="big">85</span></div>
+    <button class="save-btn">Save Round</button>
+  </div>
+  <div class="nav">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a class="active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>New Round</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C5.6 4 7 5.1 7 6.5V20"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C18.4 4 17 5.1 17 6.5V20"/><line x1="4" y1="20" x2="20" y2="20"/></svg>Leaders</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+  </div>
+</div>
+</div>
+<div class="phone-label">Score Entry</div>
+</div>
+
+<!-- SCREEN 4: Leaderboard -->
+<div>
+<div class="phone">
+<div class="phone-inner">
+  <div class="header">
+    <h1>GolfTracker</h1>
+    <div class="header-btns"><button>Sign Out</button></div>
+  </div>
+  <div class="content">
+    <h2 style="font-size:18px;font-weight:700;color:#1f2937;margin-bottom:12px;display:flex;align-items:center;gap:8px"><span style="color:#eab308;font-size:22px">&#127942;</span> Leaderboard</h2>
+    <div class="lb-tabs">
+      <button class="lb-tab active">Weekly</button>
+      <button class="lb-tab inactive">Season</button>
+    </div>
+    <div class="card">
+      <div class="lb-row" style="background:#fefce8">
+        <div class="lb-rank">&#129351;</div>
+        <div class="lb-info"><div class="lb-name">Joe Smith</div><div class="lb-sub">5 rounds &middot; HCP 7.3</div></div>
+        <div class="lb-score"><div class="val">72</div><div class="lbl">adj. score</div></div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank">&#129352;</div>
+        <div class="lb-info"><div class="lb-name">Demo Player</div><div class="lb-sub">8 rounds &middot; HCP 12.2</div></div>
+        <div class="lb-score"><div class="val">73</div><div class="lbl">adj. score</div></div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-rank">&#129353;</div>
+        <div class="lb-info"><div class="lb-name">Mike Johnson</div><div class="lb-sub">5 rounds &middot; HCP 18.5</div></div>
+        <div class="lb-score"><div class="val">74</div><div class="lbl">adj. score</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>New Round</a>
+    <a class="active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C5.6 4 7 5.1 7 6.5V20"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C18.4 4 17 5.1 17 6.5V20"/><line x1="4" y1="20" x2="20" y2="20"/></svg>Leaders</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+  </div>
+</div>
+</div>
+<div class="phone-label">Leaderboard</div>
+</div>
+
+<!-- SCREEN 5: Admin Panel -->
+<div>
+<div class="phone">
+<div class="phone-inner">
+  <div class="header">
+    <h1>GolfTracker</h1>
+    <div class="header-btns"><button>Sign Out</button></div>
+  </div>
+  <div class="content">
+    <h2 style="font-size:18px;font-weight:700;color:#1f2937;margin-bottom:12px;display:flex;align-items:center;gap:8px"><span style="color:#16a34a">&#128737;</span> Commissioner Panel</h2>
+    <div class="admin-tab-row">
+      <button class="lb-tab active">Players</button>
+      <button class="lb-tab inactive">Rounds</button>
+      <button class="lb-tab inactive">Reports</button>
+    </div>
+    <div class="card">
+      <div style="padding:10px 16px;background:#f9fafb;font-size:12px;font-weight:600;color:#6b7280">3 Players</div>
+      <div class="player-row">
+        <div class="player-info"><div class="player-name">Demo Player</div><div class="player-email">demo@golftracker.app</div></div>
+        <select class="role-badge"><option>Commissioner</option></select>
+      </div>
+      <div class="player-row">
+        <div class="player-info"><div class="player-name">Joe Smith</div><div class="player-email">joe@example.com</div></div>
+        <select class="role-badge"><option>Player</option></select>
+      </div>
+      <div class="player-row">
+        <div class="player-info"><div class="player-name">Mike Johnson</div><div class="player-email">mike@example.com</div></div>
+        <select class="role-badge"><option>Player</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>New Round</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C5.6 4 7 5.1 7 6.5V20"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C18.4 4 17 5.1 17 6.5V20"/><line x1="4" y1="20" x2="20" y2="20"/></svg>Leaders</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+  </div>
+</div>
+</div>
+<div class="phone-label">Admin Panel</div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm create:*)",
+      "Bash(npx --yes create-vite@latest golf-temp --template react-ts)",
+      "Bash(cp -r golf-temp/* golf-temp/.* .)",
+      "Bash(rm -rf golf-temp)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm run:*)",
+      "mcp__Claude_Preview__preview_start",
+      "WebFetch(domain:course.bluegolf.com)",
+      "Bash(curl -s http://localhost:5173)",
+      "Bash(curl -s http://localhost:3333/mockup.html)",
+      "Bash(curl -s http://localhost:5173/mockup.html)",
+      "Bash(VITE_BASE_PATH=/Golfing/ npx vite build)",
+      "Skill(github-checkin)",
+      "Skill(github-checkin:*)"
+    ]
+  }
+}
